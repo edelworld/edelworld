@@ -1,6 +1,6 @@
 # Edel World
 
-Private, invite-only communication in one place: **end-to-end encrypted chat**, an **encrypted drive**, and **remote access to your own PC and Linux servers**. One account and one key ring across four surfaces: **Edel Chat**, **Edel Drive**, **Edel Desktop**, and **Edel Satellite**.
+Private, code-only communication in one place: **end-to-end encrypted chat**, an **encrypted drive**, and **remote access to your own PC and Linux servers**. One account and one key ring across four surfaces: **Edel Chat**, **Edel Drive**, **Edel Desktop**, and **Edel Satellite**.
 
 **Website: [edel.world](https://edel.world)**
 
@@ -60,7 +60,7 @@ The project does not claim what it cannot prove: there is no external audit, no 
 
 ## Buy access and invitations
 
-Access is paid and invite-only. Packages are one-time purchases, not a subscription.
+Access is by code only — paid or by invitation. Packages are one-time purchases, not a subscription.
 
 - **Buy access:** [edel.world/#access](https://edel.world/#access)
 - **Buy invitations:** [edel.world/#access](https://edel.world/#access)
