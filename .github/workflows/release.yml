@@ -43,12 +43,14 @@ jobs:
           APK_VER=$(jq -r '.version' apk.json)
           DRIVE_VER=$(jq -r '.downloads.edeldrive.version' downloads.json)
           DESKTOP_VER=$(jq -r '.downloads.edelsatellite.version' downloads.json)
-          for v in "$APK_VER" "$DRIVE_VER" "$DESKTOP_VER"; do
+          LINUX_VER=$(jq -r '.downloads["edelsatellite-linux"].version' downloads.json)
+          for v in "$APK_VER" "$DRIVE_VER" "$DESKTOP_VER" "$LINUX_VER"; do
             test -n "$v" && test "$v" != "null"
           done
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/apk/file -o assets/EdelWorld.apk
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edeldrive -o assets/EdelDrive-setup.exe
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edelsatellite -o assets/EdelDesktop-setup.exe
+          curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edelsatellite-linux -o assets/edel-satellite-linux-amd64
           LABEL=""
           if [ "${{ github.event_name }}" = "push" ] && [ -f .release-label ]; then
             LABEL=$(tr -d '\r\n' < .release-label)
@@ -64,11 +66,13 @@ jobs:
           cp assets/EdelWorld.apk "assets/EdelWorld-${LABEL}.apk"
           cp assets/EdelDrive-setup.exe "assets/EdelDrive-setup-${LABEL}.exe"
           cp assets/EdelDesktop-setup.exe "assets/EdelDesktop-${DESKTOP_LABEL}-setup.exe"
-          (cd assets && sha256sum EdelWorld.apk EdelDrive-setup.exe EdelDesktop-setup.exe > SHA256SUMS.txt)
+          cp assets/edel-satellite-linux-amd64 "assets/edel-satellite-${LINUX_VER}-linux-amd64"
+          (cd assets && sha256sum EdelWorld.apk EdelDrive-setup.exe EdelDesktop-setup.exe edel-satellite-linux-amd64 edel-satellite-"${LINUX_VER}"-linux-amd64 > SHA256SUMS.txt)
           {
             echo "APK_VER=$APK_VER"
             echo "DRIVE_VER=$DRIVE_VER"
             echo "DESKTOP_VER=$DESKTOP_VER"
+            echo "LINUX_VER=$LINUX_VER"
             echo "LABEL=$LABEL"
             echo "DESKTOP_LABEL=$DESKTOP_LABEL"
           } >> "$GITHUB_ENV"
@@ -82,9 +86,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "push" ]; then
-            WANT="Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}"
+            WANT="Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}"
           else
-            WANT="EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}"
+            WANT="EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}"
           fi
           if [ "$FORCE" = "true" ]; then
             echo "Force requested"
@@ -120,18 +124,20 @@ jobs:
           set -euo pipefail
           NOTES=$(mktemp)
           {
-            echo "Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}"
+            echo "Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}"
             echo
             echo "| Asset | Version | SHA-256 |"
             echo "|---|---|---|"
             echo "| EdelWorld.apk | ${APK_VER} | $(sha256sum assets/EdelWorld.apk | awk '{print $1}') |"
             echo "| EdelDrive-setup.exe | ${DRIVE_VER} | $(sha256sum assets/EdelDrive-setup.exe | awk '{print $1}') |"
             echo "| EdelDesktop-setup.exe | ${DESKTOP_VER} | $(sha256sum assets/EdelDesktop-setup.exe | awk '{print $1}') |"
+            echo "| edel-satellite-linux-amd64 | ${LINUX_VER} | $(sha256sum assets/edel-satellite-linux-amd64 | awk '{print $1}') |"
             echo
             echo "Stable download URLs:"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelWorld.apk"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelDrive-setup.exe"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelDesktop-setup.exe"
+            echo "- https://github.com/${GH_REPO}/releases/latest/download/edel-satellite-linux-amd64"
             echo
             echo "Website: https://edel.chat"
             echo "Verify: https://edel.chat/verification.html"
@@ -144,5 +150,5 @@ jobs:
             echo "### Edel World release"
             echo "- https://github.com/${GH_REPO}/releases/latest"
             echo "- Build ${LABEL}"
-            echo "- EdelWorld ${APK_VER}, EdelDrive ${DRIVE_VER}, EdelDesktop ${DESKTOP_VER}"
+            echo "- EdelWorld ${APK_VER}, EdelDrive ${DRIVE_VER}, EdelDesktop ${DESKTOP_VER}, EdelSatellite ${LINUX_VER}"
           } >> "$GITHUB_STEP_SUMMARY"
