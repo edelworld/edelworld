@@ -47,8 +47,9 @@ jobs:
           for v in "$APK_VER" "$DRIVE_VER" "$DESKTOP_VER" "$LINUX_VER"; do
             test -n "$v" && test "$v" != "null"
           done
-          # Dev APK: published silently, with a _(dev) marker; no site/README link.
-          curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/apk/file -o 'assets/EdelWorld_(dev).apk'
+          # Dev APK: published silently with a _dev marker; no site/README link.
+# GitHub strips parentheses from asset names, so "_dev" is the stable marker.
+          curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/apk/file -o 'assets/EdelWorld_dev.apk'
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edeldrive -o assets/EdelDrive-setup.exe
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edelsatellite -o assets/EdelDesktop-setup.exe
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edelsatellite-linux -o assets/edel-satellite-linux-amd64
@@ -64,11 +65,11 @@ jobs:
             *_dev_*) SUFFIX="_dev_${LABEL##*_dev_}" ;;
           esac
           DESKTOP_LABEL="${DESKTOP_VER}${SUFFIX}"
-          cp 'assets/EdelWorld_(dev).apk' "assets/EdelWorld-${LABEL}_(dev).apk"
+          cp 'assets/EdelWorld_dev.apk' "assets/EdelWorld-${LABEL}_dev.apk"
           cp assets/EdelDrive-setup.exe "assets/EdelDrive-setup-${LABEL}.exe"
           cp assets/EdelDesktop-setup.exe "assets/EdelDesktop-${DESKTOP_LABEL}-setup.exe"
           cp assets/edel-satellite-linux-amd64 "assets/edel-satellite-${LINUX_VER}-linux-amd64"
-          (cd assets && sha256sum 'EdelWorld_(dev).apk' "EdelWorld-${LABEL}_(dev).apk" EdelDrive-setup.exe EdelDesktop-setup.exe edel-satellite-linux-amd64 edel-satellite-"${LINUX_VER}"-linux-amd64 > SHA256SUMS.txt)
+          (cd assets && sha256sum 'EdelWorld_dev.apk' "EdelWorld-${LABEL}_dev.apk" EdelDrive-setup.exe EdelDesktop-setup.exe edel-satellite-linux-amd64 edel-satellite-"${LINUX_VER}"-linux-amd64 > SHA256SUMS.txt)
           {
             echo "APK_VER=$APK_VER"
             echo "DRIVE_VER=$DRIVE_VER"
@@ -100,11 +101,11 @@ jobs:
           NAMES=$(gh release view latest --json assets --jq '.assets[].name' 2>/dev/null || true)
           # Versions alone are not enough: the silent dev APK must also exist under
           # its new name, otherwise a rename of the asset would never be applied.
-          if printf '%s' "$BODY" | grep -qF "$WANT" && printf '%s\n' "$NAMES" | grep -qxF 'EdelWorld_(dev).apk'; then
+          if printf '%s' "$BODY" | grep -qF "$WANT" && printf '%s\n' "$NAMES" | grep -qxF 'EdelWorld_dev.apk'; then
             echo "Release is already current: $WANT"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Publishing: $WANT (or missing EdelWorld_(dev).apk)"
+            echo "Publishing: $WANT (or missing EdelWorld_dev.apk)"
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
