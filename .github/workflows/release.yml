@@ -48,7 +48,7 @@ jobs:
             test -n "$v" && test "$v" != "null"
           done
           # Dev APK: published silently with a _dev marker; no site/README link.
-# GitHub strips parentheses from asset names, so "_dev" is the stable marker.
+          # GitHub strips parentheses from asset names, so "_dev" is the stable marker.
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/apk/file -o 'assets/EdelWorld_dev.apk'
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edeldrive -o assets/EdelDrive-setup.exe
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edelsatellite -o assets/EdelDesktop-setup.exe
