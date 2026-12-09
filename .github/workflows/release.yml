@@ -47,7 +47,8 @@ jobs:
           for v in "$APK_VER" "$DRIVE_VER" "$DESKTOP_VER" "$LINUX_VER"; do
             test -n "$v" && test "$v" != "null"
           done
-          curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/apk/file -o assets/EdelWorld.apk
+          # Dev APK: published silently, with a _(dev) marker; no site/README link.
+          curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/apk/file -o 'assets/EdelWorld_(dev).apk'
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edeldrive -o assets/EdelDrive-setup.exe
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edelsatellite -o assets/EdelDesktop-setup.exe
           curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edelsatellite-linux -o assets/edel-satellite-linux-amd64
@@ -63,11 +64,11 @@ jobs:
             *_dev_*) SUFFIX="_dev_${LABEL##*_dev_}" ;;
           esac
           DESKTOP_LABEL="${DESKTOP_VER}${SUFFIX}"
-          cp assets/EdelWorld.apk "assets/EdelWorld-${LABEL}.apk"
+          cp 'assets/EdelWorld_(dev).apk' "assets/EdelWorld-${LABEL}_(dev).apk"
           cp assets/EdelDrive-setup.exe "assets/EdelDrive-setup-${LABEL}.exe"
           cp assets/EdelDesktop-setup.exe "assets/EdelDesktop-${DESKTOP_LABEL}-setup.exe"
           cp assets/edel-satellite-linux-amd64 "assets/edel-satellite-${LINUX_VER}-linux-amd64"
-          (cd assets && sha256sum EdelWorld.apk EdelDrive-setup.exe EdelDesktop-setup.exe edel-satellite-linux-amd64 edel-satellite-"${LINUX_VER}"-linux-amd64 > SHA256SUMS.txt)
+          (cd assets && sha256sum 'EdelWorld_(dev).apk' "EdelWorld-${LABEL}_(dev).apk" EdelDrive-setup.exe EdelDesktop-setup.exe edel-satellite-linux-amd64 edel-satellite-"${LINUX_VER}"-linux-amd64 > SHA256SUMS.txt)
           {
             echo "APK_VER=$APK_VER"
             echo "DRIVE_VER=$DRIVE_VER"
@@ -128,13 +129,11 @@ jobs:
             echo
             echo "| Asset | Version | SHA-256 |"
             echo "|---|---|---|"
-            echo "| EdelWorld.apk | ${APK_VER} | $(sha256sum assets/EdelWorld.apk | awk '{print $1}') |"
             echo "| EdelDrive-setup.exe | ${DRIVE_VER} | $(sha256sum assets/EdelDrive-setup.exe | awk '{print $1}') |"
             echo "| EdelDesktop-setup.exe | ${DESKTOP_VER} | $(sha256sum assets/EdelDesktop-setup.exe | awk '{print $1}') |"
             echo "| edel-satellite-linux-amd64 | ${LINUX_VER} | $(sha256sum assets/edel-satellite-linux-amd64 | awk '{print $1}') |"
             echo
             echo "Stable download URLs:"
-            echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelWorld.apk"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelDrive-setup.exe"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelDesktop-setup.exe"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/edel-satellite-linux-amd64"

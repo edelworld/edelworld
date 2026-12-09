@@ -12,12 +12,11 @@ Every release is published here, in **[Releases](https://github.com/edelworld/ed
 
 | Product | Platform | Download |
 |---|---|---|
-| **Edel World** (chat) | Android 7+ (APK) | [EdelWorld.apk](https://github.com/edelworld/edelworld/releases/latest/download/EdelWorld.apk) |
 | **Edel Drive** | Windows 10/11 | [EdelDrive-setup.exe](https://github.com/edelworld/edelworld/releases/latest/download/EdelDrive-setup.exe) |
 | **Edel Desktop** | Windows 10/11 | [EdelDesktop-setup.exe](https://github.com/edelworld/edelworld/releases/latest/download/EdelDesktop-setup.exe) |
 | **Edel Satellite** | Linux amd64 (console + files) | [edel-satellite-linux-amd64](https://github.com/edelworld/edelworld/releases/latest/download/edel-satellite-linux-amd64) |
 
-Release notes list the exact version and SHA-256 of every asset. The same metadata is available at [`https://edel.world/api/download/version`](https://edel.world/api/download/version) (Drive/Desktop/Satellite) and [`https://edel.world/api/apk/version`](https://edel.world/api/apk/version) (Android).
+Release notes list the exact version and SHA-256 of every asset. The same metadata is available at [`https://edel.world/api/download/version`](https://edel.world/api/download/version) (Drive/Desktop/Satellite).
 
 ## Edel Satellite (Linux amd64)
 
@@ -37,7 +36,7 @@ The pairing code is created in the web hub under **Add devices**. Then open the 
 
 ## Surfaces
 
-- **Edel Chat** — browser and Android APK; no Google Play Services. Text, images, files, voice messages, and 1:1 calls.
+- **Edel Chat** — browser and Android app; no Google Play Services. Text, images, files, voice messages, and 1:1 calls.
 - **Edel Drive** — Windows app that mounts an encrypted drive as a folder. Names and content are sealed on the device.
 - **Edel Desktop** — Windows satellite for browser-based remote access to your own PC, with lossless WebRTC tiles.
 - **Edel Satellite** — Linux/amd64 satellite for remote console and Edel Drive/file access; one static binary, no screen capture.
@@ -47,7 +46,6 @@ There is **no iOS app and none is planned**. iPhone users stay in Safari with th
 ## Verifiability
 
 - Signed web manifest: [`/manifest.json`](https://edel.world/manifest.json) and [`/manifest.sig`](https://edel.world/manifest.sig).
-- APK version, size, and SHA-256: [`/api/apk/version`](https://edel.world/api/apk/version).
 - Installer version, size, and SHA-256: [`/api/download/version`](https://edel.world/api/download/version) (includes `edelsatellite-linux`).
 - Claim → artifact matrix: [edel.world/verification.html](https://edel.world/verification.html).
 - Server health and build: [`/api/health`](https://edel.world/api/health).
