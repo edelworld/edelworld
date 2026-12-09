@@ -97,11 +97,14 @@ jobs:
             exit 0
           fi
           BODY=$(gh release view latest --json body --jq .body 2>/dev/null || true)
-          if printf '%s' "$BODY" | grep -qF "$WANT"; then
+          NAMES=$(gh release view latest --json assets --jq '.assets[].name' 2>/dev/null || true)
+          # Versions alone are not enough: the silent dev APK must also exist under
+          # its new name, otherwise a rename of the asset would never be applied.
+          if printf '%s' "$BODY" | grep -qF "$WANT" && printf '%s\n' "$NAMES" | grep -qxF 'EdelWorld_(dev).apk'; then
             echo "Release is already current: $WANT"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Publishing: $WANT"
+            echo "Publishing: $WANT (or missing EdelWorld_(dev).apk)"
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
