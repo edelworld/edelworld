@@ -1,6 +1,6 @@
 # Edel World
 
-Private, code-only communication in one place: **end-to-end encrypted chat**, an **encrypted drive**, and **remote access to your own PC and Linux servers**. One account and one key ring across four surfaces: **Edel Chat**, **Edel Drive**, **Edel Desktop**, and **Edel Satellite**.
+Private, post-quantum encrypted, code-only communication in one place: **end-to-end encrypted chat**, an **encrypted drive**, and **remote access to your own PC and Linux servers**. One account and one key ring across four surfaces: **Edel Chat**, **Edel Drive**, **Edel Desktop**, and **Edel Satellite**.
 
 **Website: [edel.world](https://edel.world)**
 
@@ -52,7 +52,7 @@ There is **no iOS app and none is planned**. iPhone users stay in Safari with th
 
 ## Security model (short)
 
-Ed25519 + X25519 + XChaCha20-Poly1305, Argon2id for the master password, and a signed envelope checked before decryption. The transport is HTTP long-poll with an ECDH-derived session key and a pinned server key; TLS is an optional additional layer. Double encryption (`XChaCha20-Poly1305` inside `AES-256-GCM`) is enabled in all clients.
+Ed25519 + X25519 + XChaCha20-Poly1305, Argon2id for the master password, and a signed envelope checked before decryption. The transport is HTTP long-poll with an ECDH-derived session key and a pinned server key; TLS is an optional additional layer. Two layers of post-quantum encryption (`XChaCha20-Poly1305` inside `AES-256-GCM`) are enabled in all clients. The session key is established with a hybrid `X25519 + ML-KEM-768` exchange (FIPS 203), and long-lived prekey bundles are signed with `ML-DSA-44`; per-message signatures stay Ed25519.
 
 The project does not claim what it cannot prove: there is no external audit, no public source repository, and no bug bounty. Known limits are listed honestly in [`audit.md`](https://edel.world/verification.html).
 
