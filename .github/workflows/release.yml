@@ -1,7 +1,7 @@
 name: publish-release
 
 # One rolling "latest" release: every run deletes the old releases and publishes
-# the current live artifacts from edel.chat. The website links to
+# the current live artifacts from edel.world. The website links to
 # /releases/latest/download/<stable-name>, so the asset names must not change.
 on:
   workflow_dispatch:
@@ -34,25 +34,28 @@ jobs:
       - name: Checkout release metadata
         uses: actions/checkout@v4
 
-      - name: Fetch the live artifacts from edel.chat
+      - name: Fetch the live artifacts from edel.world
         run: |
           set -euo pipefail
           mkdir -p assets
-          curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/apk/version -o apk.json
-          curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/version -o downloads.json
+          curl -fsSL --retry 4 --retry-delay 5 https://edel.world/api/apk/version -o apk.json
+          curl -fsSL --retry 4 --retry-delay 5 https://edel.world/api/download/version -o downloads.json
+          curl -fsSL --retry 4 --retry-delay 5 https://edel.world/api/droid/version -o droid.json
           APK_VER=$(jq -r '.version' apk.json)
           DRIVE_VER=$(jq -r '.downloads.edeldrive.version' downloads.json)
           DESKTOP_VER=$(jq -r '.downloads.edelsatellite.version' downloads.json)
           LINUX_VER=$(jq -r '.downloads["edelsatellite-linux"].version' downloads.json)
-          for v in "$APK_VER" "$DRIVE_VER" "$DESKTOP_VER" "$LINUX_VER"; do
+          DROID_VER=$(jq -r '.version' droid.json)
+          for v in "$APK_VER" "$DRIVE_VER" "$DESKTOP_VER" "$LINUX_VER" "$DROID_VER"; do
             test -n "$v" && test "$v" != "null"
           done
           # Dev APK: published silently with a _dev marker; no site/README link.
           # GitHub strips parentheses from asset names, so "_dev" is the stable marker.
-          curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/apk/file -o 'assets/EdelWorld_dev.apk'
-          curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edeldrive -o assets/EdelDrive-setup.exe
-          curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edelsatellite -o assets/EdelDesktop-setup.exe
-          curl -fsSL --retry 4 --retry-delay 5 https://edel.chat/api/download/edelsatellite-linux -o assets/edel-satellite-linux-amd64
+          curl -fsSL --retry 4 --retry-delay 5 https://edel.world/api/apk/file -o 'assets/EdelWorld_dev.apk'
+          curl -fsSL --retry 4 --retry-delay 5 https://edel.world/api/droid/file -o 'assets/EdelDroid_dev.apk'
+          curl -fsSL --retry 4 --retry-delay 5 https://edel.world/api/download/edeldrive -o assets/EdelDrive-setup.exe
+          curl -fsSL --retry 4 --retry-delay 5 https://edel.world/api/download/edelsatellite -o assets/EdelDesktop-setup.exe
+          curl -fsSL --retry 4 --retry-delay 5 https://edel.world/api/download/edelsatellite-linux -o assets/edel-satellite-linux-amd64
           LABEL=""
           if [ "${{ github.event_name }}" = "push" ] && [ -f .release-label ]; then
             LABEL=$(tr -d '\r\n' < .release-label)
@@ -66,20 +69,35 @@ jobs:
           esac
           DESKTOP_LABEL="${DESKTOP_VER}${SUFFIX}"
           cp 'assets/EdelWorld_dev.apk' "assets/EdelWorld-${LABEL}_dev.apk"
+          cp 'assets/EdelDroid_dev.apk' "assets/EdelDroid-${LABEL}_dev.apk"
+          cp 'assets/EdelDroid_dev.apk' "assets/edel_droid_dev-v${DROID_VER}.apk"
           cp assets/EdelDrive-setup.exe "assets/EdelDrive-setup-${LABEL}.exe"
           cp assets/EdelDesktop-setup.exe "assets/EdelDesktop-${DESKTOP_LABEL}-setup.exe"
           cp assets/edel-satellite-linux-amd64 "assets/edel-satellite-${LINUX_VER}-linux-amd64"
-          (cd assets && sha256sum 'EdelWorld_dev.apk' "EdelWorld-${LABEL}_dev.apk" EdelDrive-setup.exe EdelDesktop-setup.exe edel-satellite-linux-amd64 edel-satellite-"${LINUX_VER}"-linux-amd64 > SHA256SUMS.txt)
+          (cd assets && sha256sum 'EdelWorld_dev.apk' "EdelWorld-${LABEL}_dev.apk" 'EdelDroid_dev.apk' "EdelDroid-${LABEL}_dev.apk" "edel_droid_dev-v${DROID_VER}.apk" EdelDrive-setup.exe EdelDesktop-setup.exe edel-satellite-linux-amd64 edel-satellite-"${LINUX_VER}"-linux-amd64 > SHA256SUMS.txt)
           {
             echo "APK_VER=$APK_VER"
             echo "DRIVE_VER=$DRIVE_VER"
             echo "DESKTOP_VER=$DESKTOP_VER"
             echo "LINUX_VER=$LINUX_VER"
+            echo "DROID_VER=$DROID_VER"
             echo "LABEL=$LABEL"
             echo "DESKTOP_LABEL=$DESKTOP_LABEL"
           } >> "$GITHUB_ENV"
           ls -lh assets
 
+      - name: Publish literal Droid path
+        run: |
+          set -euo pipefail
+          mkdir -p edel_droid_dev
+          cp assets/edel_droid_dev-v${DROID_VER}.apk edel_droid_dev/-v${DROID_VER}.apk
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add edel_droid_dev/-v${DROID_VER}.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "release: edel_droid_dev/-v${DROID_VER}.apk"
+            git push
+          fi
       - name: Check whether the release is already current
         id: current
         env:
@@ -88,9 +106,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "push" ]; then
-            WANT="Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}"
+            WANT="Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}"
           else
-            WANT="EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}"
+            WANT="EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}"
           fi
           if [ "$FORCE" = "true" ]; then
             echo "Force requested"
@@ -101,11 +119,11 @@ jobs:
           NAMES=$(gh release view latest --json assets --jq '.assets[].name' 2>/dev/null || true)
           # Versions alone are not enough: the silent dev APK must also exist under
           # its new name, otherwise a rename of the asset would never be applied.
-          if printf '%s' "$BODY" | grep -qF "$WANT" && printf '%s\n' "$NAMES" | grep -qxF 'EdelWorld_dev.apk'; then
+          if printf '%s' "$BODY" | grep -qF "$WANT" && printf '%s\n' "$NAMES" | grep -qxF 'EdelWorld_dev.apk' && printf '%s\n' "$NAMES" | grep -qxF 'EdelDroid_dev.apk'; then
             echo "Release is already current: $WANT"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Publishing: $WANT (or missing EdelWorld_dev.apk)"
+            echo "Publishing: $WANT (or missing APK assets)"
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -129,21 +147,24 @@ jobs:
           set -euo pipefail
           NOTES=$(mktemp)
           {
-            echo "Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}"
+            echo "Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}"
             echo
             echo "| Asset | Version | SHA-256 |"
             echo "|---|---|---|"
             echo "| EdelDrive-setup.exe | ${DRIVE_VER} | $(sha256sum assets/EdelDrive-setup.exe | awk '{print $1}') |"
             echo "| EdelDesktop-setup.exe | ${DESKTOP_VER} | $(sha256sum assets/EdelDesktop-setup.exe | awk '{print $1}') |"
             echo "| edel-satellite-linux-amd64 | ${LINUX_VER} | $(sha256sum assets/edel-satellite-linux-amd64 | awk '{print $1}') |"
+          echo "| EdelDroid_dev.apk | ${DROID_VER} | $(sha256sum assets/EdelDroid_dev.apk | awk '{print $1}') |"
             echo
             echo "Stable download URLs:"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelDrive-setup.exe"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelDesktop-setup.exe"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/edel-satellite-linux-amd64"
+          echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelDroid_dev.apk"
+          echo "- https://github.com/${GH_REPO}/releases/latest/download/edel_droid_dev-v${DROID_VER}.apk"
             echo
-            echo "Website: https://edel.chat"
-            echo "Verify: https://edel.chat/verification.html"
+            echo "Website: https://edel.world"
+            echo "Verify: https://edel.world/verification.html"
           } > "$NOTES"
           gh release create latest assets/* --title "Edel World latest (${LABEL})" --notes-file "$NOTES" --latest
 
@@ -153,5 +174,5 @@ jobs:
             echo "### Edel World release"
             echo "- https://github.com/${GH_REPO}/releases/latest"
             echo "- Build ${LABEL}"
-            echo "- EdelWorld ${APK_VER}, EdelDrive ${DRIVE_VER}, EdelDesktop ${DESKTOP_VER}, EdelSatellite ${LINUX_VER}"
+            echo "- EdelWorld ${APK_VER}, EdelDrive ${DRIVE_VER}, EdelDesktop ${DESKTOP_VER}, EdelSatellite ${LINUX_VER}, EdelDroid ${DROID_VER}"
           } >> "$GITHUB_STEP_SUMMARY"
