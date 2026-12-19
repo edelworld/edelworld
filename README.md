@@ -15,10 +15,23 @@ Every release is published here, in **[Releases](https://github.com/edelworld/ed
 | **Edel Drive** | Windows 10/11 | [EdelDrive-setup.exe](https://github.com/edelworld/edelworld/releases/latest/download/EdelDrive-setup.exe) |
 | **Edel Desktop** | Windows 10/11 | [EdelDesktop-setup.exe](https://github.com/edelworld/edelworld/releases/latest/download/EdelDesktop-setup.exe) |
 | **Edel Satellite** | Linux amd64 (console + files) | [edel-satellite-linux-amd64](https://github.com/edelworld/edelworld/releases/latest/download/edel-satellite-linux-amd64) |
+| **Edel AI** (preview) | Windows 10/11 x64 | [EdelAI-setup.exe](https://github.com/edelworld/edelworld/releases/latest/download/EdelAI-setup.exe) |
+| **Edel AI console** (preview) | Linux amd64 | [edel_ai_amd64](https://github.com/edelworld/edelworld/releases/latest/download/edel_ai_amd64) |
 | **Edel Chat** (dev APK) | Android | [EdelWorld_dev.apk](https://github.com/edelworld/edelworld/releases/latest/download/EdelWorld_dev.apk) |
 | **Edel Droid** (Drive & Desktop, dev APK) | Android | [EdelDroid_dev.apk](https://github.com/edelworld/edelworld/releases/latest/download/EdelDroid_dev.apk) |
 
 Android users can also install Edel Chat as a PWA from the browser; iPhone uses the PWA in Safari. Install page: [edel.world/apk.html](https://edel.world/apk.html). Release notes list the exact version and SHA-256 of every asset. The same metadata is available at [`https://edel.world/api/download/version`](https://edel.world/api/download/version) (Drive/Desktop/Satellite).
+
+## Edel AI (Windows preview + Linux console)
+
+Edel AI is the lightweight local-first AI layer for Edel World: direct HTTP APIs (Edel World, Home Assistant, local STT/TTS), optional Cline with API-only rules, any OpenAI-compatible provider (local Strata on loopback can run without a password), permissions, confirmations/PIN, audit journal and a kill switch. No Python or access scripts.
+
+- Product page: [edel.world/edel-ai.html](https://edel.world/edel-ai.html)
+- Windows preview installer: [EdelAI-setup.exe](https://github.com/edelworld/edelworld/releases/latest/download/EdelAI-setup.exe) (per-user Inno Setup; CLI + background service; shows the license agreement with the **Disclaimer** section in EN/RU/DE/FR/ZH before installation; stored under `licenses\eula-edelai-*.txt`)
+- Linux amd64 console: [edel_ai_amd64](https://github.com/edelworld/edelworld/releases/latest/download/edel_ai_amd64) (static binary; install after Edel AI; same permissions/audit/kill switch)
+- Checksums: [SHA256SUMS.txt](https://github.com/edelworld/edelworld/releases/latest/download/SHA256SUMS.txt) — verify before running.
+- **Disclaimer:** Edel AI answers and automated actions can be wrong or unexpected; the software is provided **as is** and used at your own risk. Actions on your home, devices, files, console and external APIs are your responsibility. Do not use it for life-critical, medical, fire, security, alarm, lock, vehicle, industrial or financial systems. Cline, Strata and Qwen4 are third-party projects with their own licenses and are not bundled in the base installer.
+- Preview limits: the Windows preview ships the CLI/service engine; GUI forms and the final icon are being selected from HTML mockups. Authenticated Edel World E2E chat/Drive/Desktop API operations are planned; speech engines are external local HTTP APIs.
 
 ## Edel Satellite (Linux amd64)
 
