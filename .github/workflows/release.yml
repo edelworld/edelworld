@@ -32,7 +32,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       - name: Checkout release metadata
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Fetch the live artifacts from edel.world
         run: |
