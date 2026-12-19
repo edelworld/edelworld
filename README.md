@@ -1,6 +1,6 @@
 # Edel World
 
-Private, post-quantum encrypted, code-only communication in one place: **end-to-end encrypted chat**, an **encrypted drive**, and **remote access to your own PC and Linux servers**. One account and one key ring across four surfaces: **Edel Chat**, **Edel Drive**, **Edel Desktop**, and **Edel Satellite**.
+Private, post-quantum encrypted, code-only communication in one place: **end-to-end encrypted 1:1 chat**, an **encrypted drive**, and **remote access to your own PC and Linux servers**. One account and one key ring across four surfaces: **Edel Chat** (web, Android, iPhone PWA), **Edel Drive** (Windows; Drive/files on Linux via Satellite; Edel Droid Android dev APK), **Edel Desktop** (Windows PC from the browser), and **Edel Satellite** (Linux console + Drive/files, no screen capture). Platforms: web (Windows/macOS/Linux), Android, Windows, Linux; iPhone uses the PWA in Safari (no native iOS app by policy).
 
 **Website: [edel.world](https://edel.world)**
 
@@ -15,8 +15,10 @@ Every release is published here, in **[Releases](https://github.com/edelworld/ed
 | **Edel Drive** | Windows 10/11 | [EdelDrive-setup.exe](https://github.com/edelworld/edelworld/releases/latest/download/EdelDrive-setup.exe) |
 | **Edel Desktop** | Windows 10/11 | [EdelDesktop-setup.exe](https://github.com/edelworld/edelworld/releases/latest/download/EdelDesktop-setup.exe) |
 | **Edel Satellite** | Linux amd64 (console + files) | [edel-satellite-linux-amd64](https://github.com/edelworld/edelworld/releases/latest/download/edel-satellite-linux-amd64) |
+| **Edel Chat** (dev APK) | Android | [EdelWorld_dev.apk](https://github.com/edelworld/edelworld/releases/latest/download/EdelWorld_dev.apk) |
+| **Edel Droid** (Drive & Desktop, dev APK) | Android | [EdelDroid_dev.apk](https://github.com/edelworld/edelworld/releases/latest/download/EdelDroid_dev.apk) |
 
-Release notes list the exact version and SHA-256 of every asset. The same metadata is available at [`https://edel.world/api/download/version`](https://edel.world/api/download/version) (Drive/Desktop/Satellite).
+Android users can also install Edel Chat as a PWA from the browser; iPhone uses the PWA in Safari. Install page: [edel.world/apk.html](https://edel.world/apk.html). Release notes list the exact version and SHA-256 of every asset. The same metadata is available at [`https://edel.world/api/download/version`](https://edel.world/api/download/version) (Drive/Desktop/Satellite).
 
 ## Edel Satellite (Linux amd64)
 
@@ -36,12 +38,13 @@ The pairing code is created in the web hub under **Add devices**. Then open the 
 
 ## Surfaces
 
-- **Edel Chat** — browser and Android app; no Google Play Services. Text, images, files, voice messages, and 1:1 calls.
-- **Edel Drive** — Windows app that mounts an encrypted drive as a folder. Names and content are sealed on the device.
-- **Edel Desktop** — Windows satellite for browser-based remote access to your own PC, with lossless WebRTC tiles.
-- **Edel Satellite** — Linux/amd64 satellite for remote console and Edel Drive/file access; one static binary, no screen capture.
+- **Edel Chat** — 1:1 end-to-end encrypted chat on web, Android (APK/PWA) and iPhone (PWA); no Google Play Services, no groups or channels. Text, images, files, voice messages, and 1:1 calls.
+- **Edel Drive** — Windows app that mounts an encrypted drive as a folder (two storage modes: encrypted cloud or zero-storage gateway). Names and content are sealed on the device. On Linux, Edel Drive/files are available through Edel Satellite; on Android, Edel Droid (Drive & Desktop) is a dev APK.
+- **Edel Desktop** — Windows satellite for browser-based remote access to your own PC: screen, two-panel file manager, cmd/PowerShell console, with lossless WebRTC tiles.
+- **Edel Satellite** — Linux/amd64 satellite for remote console (PTY) and Edel Drive/file access; one static binary, two panels, no screen capture.
+- **Edel Droid** — Android satellite (Drive & Desktop) published as a dev APK on the install page: file sync and remote access to the Android device.
 
-There is **no iOS app and none is planned**. iPhone users stay in Safari with the web client; macOS uses the web client, and Linux uses the web client or Edel Satellite for console and file access.
+There is **no native iOS app and none is planned**. iPhone users stay in Safari with the web client/PWA; macOS uses the web client; Android uses Edel Chat (APK/PWA) and optionally Edel Droid (dev APK); Linux uses the web client or Edel Satellite for console and file access.
 
 ## Verifiability
 
@@ -73,7 +76,7 @@ Payment is accepted in USDC or USDT on Base. The exact packages and live prices 
 
 ## Contact
 
-**Contact   EDEL CHAT : ed1qx3808gg2jy2z2dndd7cutanfejm6sq2fq0zzzc3**
+**Contact   EDEL CHAT : support@edel**
 
 ## Status
 
