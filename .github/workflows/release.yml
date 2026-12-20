@@ -38,9 +38,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets
-          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/apk/version -o apk.json
-          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/download/version -o downloads.json
-          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/droid/version -o droid.json
+          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/apk/version -o apk.json
+          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/download/version -o downloads.json
+          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/droid/version -o droid.json
           APK_VER=$(jq -r '.version' apk.json)
           DRIVE_VER=$(jq -r '.downloads.edeldrive.version' downloads.json)
           DESKTOP_VER=$(jq -r '.downloads.edelsatellite.version' downloads.json)
@@ -51,11 +51,11 @@ jobs:
           done
           # Dev APK: published silently with a _dev marker; no site/README link.
           # GitHub strips parentheses from asset names, so "_dev" is the stable marker.
-          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/apk/file -o 'assets/EdelWorld_dev.apk'
-          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/droid/file -o 'assets/EdelDroid_dev.apk'
-          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/download/edeldrive -o assets/EdelDrive-setup.exe
-          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/download/edelsatellite -o assets/EdelDesktop-setup.exe
-          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/download/edelsatellite-linux -o assets/edel-satellite-linux-amd64
+          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/apk/file -o 'assets/EdelWorld_dev.apk'
+          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/droid/file -o 'assets/EdelDroid_dev.apk'
+          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/download/edeldrive -o assets/EdelDrive-setup.exe
+          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/download/edelsatellite -o assets/EdelDesktop-setup.exe
+          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/download/edelsatellite-linux -o assets/edel-satellite-linux-amd64
           # Edel AI preview installer + Linux amd64 console. The private source
           # repository builds them and commits the artifacts under edel_ai_dist/
           # in this public distribution repository; the asset names are stable.
@@ -63,6 +63,9 @@ jobs:
           cp edel_ai_dist/edel_ai_amd64 assets/edel_ai_amd64
           EDELAI_VER=$(tr -d '\r\n' < edel_ai_dist/VERSION)
           test -n "$EDELAI_VER"
+          EDELAI_SHA=$(sha256sum edel_ai_dist/EdelAI-setup.exe | awk '{print $1}')
+          EDELAI_LINUX_SHA=$(sha256sum edel_ai_dist/edel_ai_amd64 | awk '{print $1}')
+          test -n "$EDELAI_SHA" && test -n "$EDELAI_LINUX_SHA"
           LABEL=""
           if [ "${{ github.event_name }}" = "push" ] && [ -f .release-label ]; then
             LABEL=$(tr -d '\r\n' < .release-label)
@@ -90,6 +93,8 @@ jobs:
             echo "LINUX_VER=$LINUX_VER"
             echo "DROID_VER=$DROID_VER"
             echo "EDELAI_VER=$EDELAI_VER"
+            echo "EDELAI_SHA=$EDELAI_SHA"
+            echo "EDELAI_LINUX_SHA=$EDELAI_LINUX_SHA"
             echo "LABEL=$LABEL"
             echo "DESKTOP_LABEL=$DESKTOP_LABEL"
           } >> "$GITHUB_ENV"
@@ -115,9 +120,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "push" ]; then
-            WANT="Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER}"
+            WANT="Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}"
           else
-            WANT="EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER}"
+            WANT="EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}"
           fi
           if [ "$FORCE" = "true" ]; then
             echo "Force requested"
@@ -128,7 +133,7 @@ jobs:
           NAMES=$(gh release view latest --json assets --jq '.assets[].name' 2>/dev/null || true)
           # Versions alone are not enough: the silent dev APK must also exist under
           # its new name, otherwise a rename of the asset would never be applied.
-          if printf '%s' "$BODY" | grep -qF "$WANT" && printf '%s\n' "$NAMES" | grep -qxF 'EdelWorld_dev.apk' && printf '%s\n' "$NAMES" | grep -qxF 'EdelDroid_dev.apk' && printf '%s\n' "$NAMES" | grep -qxF 'EdelAI-setup.exe' && printf '%s\n' "$NAMES" | grep -qxF 'edel_ai_amd64'; then
+          if printf '%s' "$BODY" | grep -qF "$WANT" && printf '%s\n' "$NAMES" | grep -qxF 'EdelWorld_dev.apk' && printf '%s\n' "$NAMES" | grep -qxF 'EdelDroid_dev.apk' && printf '%s\n' "$NAMES" | grep -qxF 'EdelAI-setup.exe' && printf '%s\n' "$NAMES" | grep -qxF 'edel_ai_amd64' && printf '%s\n' "$NAMES" | grep -qxF 'SHA256SUMS.txt'; then
             echo "Release is already current: $WANT"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
@@ -156,7 +161,7 @@ jobs:
           set -euo pipefail
           NOTES=$(mktemp)
           {
-            echo "Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER}"
+            echo "Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}"
             echo
             echo "| Asset | Version | SHA-256 |"
             echo "|---|---|---|"
@@ -188,5 +193,5 @@ jobs:
             echo "### Edel World release"
             echo "- https://github.com/${GH_REPO}/releases/latest"
             echo "- Build ${LABEL}"
-            echo "- EdelWorld ${APK_VER}, EdelDrive ${DRIVE_VER}, EdelDesktop ${DESKTOP_VER}, EdelSatellite ${LINUX_VER}, EdelDroid ${DROID_VER}, EdelAI ${EDELAI_VER}"
+            echo "- EdelWorld ${APK_VER}, EdelDrive ${DRIVE_VER}, EdelDesktop ${DESKTOP_VER}, EdelSatellite ${LINUX_VER}, EdelDroid ${DROID_VER}, EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}"
           } >> "$GITHUB_STEP_SUMMARY"

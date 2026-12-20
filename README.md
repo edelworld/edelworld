@@ -20,18 +20,19 @@ Every release is published here, in **[Releases](https://github.com/edelworld/ed
 | **Edel Chat** (dev APK) | Android | [EdelWorld_dev.apk](https://github.com/edelworld/edelworld/releases/latest/download/EdelWorld_dev.apk) |
 | **Edel Droid** (Drive & Desktop, dev APK) | Android | [EdelDroid_dev.apk](https://github.com/edelworld/edelworld/releases/latest/download/EdelDroid_dev.apk) |
 
-Android users can also install Edel Chat as a PWA from the browser; iPhone uses the PWA in Safari. Install page: [edel.world/apk.html](https://edel.world/apk.html). Release notes list the exact version and SHA-256 of every asset. The same metadata is available at [`https://edel.world/api/download/version`](https://edel.world/api/download/version) (Drive/Desktop/Satellite).
+Android users can also install Edel Chat as a PWA from the browser; iPhone uses the PWA in Safari. Install page: [edel.world/apk.html](https://edel.world/apk.html). Release notes list the exact version and SHA-256 of every asset. The same metadata is available at [`https://edel.world/api/v2/system/download/version`](https://edel.world/api/v2/system/download/version) (Drive/Desktop/Satellite).
 
-## Edel AI (Windows preview + Linux console)
+## Edel AI (in development; preview builds)
 
-Edel AI is the lightweight local-first AI layer for Edel World: direct HTTP APIs (Edel World, Home Assistant), optional Cline with API-only rules, any OpenAI-compatible provider (local Strata on loopback can run without a password), permissions, confirmations/PIN, audit journal and a kill switch. Text-first; no Python or access scripts. The voice engine is postponed.
+Edel AI is Edel World's own local AI agent layer (in development): a Go core/gateway with its own orchestrator, OpenAI-compatible providers, direct HTTP API tools, toolcall_mode (deny, confirm, allow) without PIN, allowlist, audit journal and kill switch. It serves a loopback web UI and installable PWA at http://127.0.0.1:13335/app/ (Aurora Dark/Light, tabs Edel AI / Status / About, [Edel AI | Edel World] launcher without iframe, 11 forms, five languages). Optional adapters are data-only JSON manifests (edel-ai.adapter/v1) registered only after explicit consent; the core never bundles, downloads or executes third-party agents, engines, models or scripts. Text-first; the voice engine is postponed. No Python, no access scripts, no PIN.
 
 - Product page: [edel.world/edel-ai.html](https://edel.world/edel-ai.html)
-- Windows preview installer: [EdelAI-setup.exe](https://github.com/edelworld/edelworld/releases/latest/download/EdelAI-setup.exe) (per-user Inno Setup; CLI + background service; shows the license agreement with the **Disclaimer** section in EN/RU/DE/FR/ZH before installation; stored under `licenses\eula-edelai-*.txt`)
-- Linux amd64 console: [edel_ai_amd64](https://github.com/edelworld/edelworld/releases/latest/download/edel_ai_amd64) (static binary; install after Edel AI; same permissions/audit/kill switch)
-- Checksums: [SHA256SUMS.txt](https://github.com/edelworld/edelworld/releases/latest/download/SHA256SUMS.txt) — verify before running.
-- **Disclaimer:** Edel AI answers and automated actions can be wrong or unexpected; the software is provided **as is** and used at your own risk. Actions on your home, devices, files, console and external APIs are your responsibility. Do not use it for life-critical, medical, fire, security, alarm, lock, vehicle, industrial or financial systems. Cline, Strata and Qwen4 are third-party projects with their own licenses and are not bundled in the base installer.
-- Preview limits: the Windows preview ships the CLI/service engine; GUI forms and the final icon are being selected from HTML mockups. Authenticated Edel World E2E chat/Drive/Desktop API operations are planned; the voice engine is postponed and not being built now.
+- Status: **in development**. On the main site the Edel AI download button shows "In development. Coming soon" until final user verification. Preview builds below are for preview and have not passed final verification.
+- Windows preview installer: [EdelAI-setup.exe](https://github.com/edelworld/edelworld/releases/latest/download/EdelAI-setup.exe) (per-user Inno Setup; `edel-ai.exe`, `edel-ai-service.exe`; selected icon v01 Aurora Core; Start Menu shortcut runs `edel-ai.exe web`; shows the license agreement with the **Disclaimer** and third-party components/adapters sections in EN/RU/DE/FR/ZH before installation; stored under `licenses\eula-edelai-*.txt`)
+- Linux amd64 console preview: [edel_ai_amd64](https://github.com/edelworld/edelworld/releases/latest/download/edel_ai_amd64) (static binary; same permissions/confirmations/audit/kill switch; also serves the local web UI with `web --no-open`; cross-compiled preview, Linux smoke was not part of this preview)
+- Checksums: [SHA256SUMS.txt](https://github.com/edelworld/edelworld/releases/latest/download/SHA256SUMS.txt) — verify before running. Edel AI SBOM and manifest are kept under `edel_ai_dist/` in this distribution repository.
+- **Disclaimer:** Edel AI answers and automated actions can be wrong or unexpected; the software is provided **as is** and used at your own risk. Actions on your home, devices, files, console and external APIs are your responsibility. Do not use it for life-critical, medical, fire, security, alarm, lock, vehicle, industrial or financial systems. Third-party components and adapters are independent products with their own licenses; they are not included in Edel AI, are not downloaded, installed or updated by the core, are not affiliated with or endorsed by Edel, and their publishers are responsible for them. Optional adapters are data-only manifests (edel-ai.adapter/v1) with explicit consent; the core never executes code, scripts or commands from a manifest.
+- Preview limits: the Windows installer is an unsigned preview (no Authenticode signature); Linux build is a cross-compiled preview (Linux smoke not performed); final verification and release notes are pending. The voice engine is postponed and not being built now. No third-party components are bundled.
 
 ## Edel Satellite (Linux amd64)
 
@@ -47,7 +48,7 @@ sudo edel-satellite service install
 sudo edel-satellite doctor
 ```
 
-The pairing code is created in the web hub under **Add devices**. Then open the Linux device card and use **Console** or **Files**. Full guide: **[EDEL-SATELLITE.md](EDEL-SATELLITE.md)**. Server fallback for the binary: [`/api/download/edelsatellite-linux`](https://edel.world/api/download/edelsatellite-linux).
+The pairing code is created in the web hub under **Add devices**. Then open the Linux device card and use **Console** or **Files**. Full guide: **[EDEL-SATELLITE.md](EDEL-SATELLITE.md)**. Server fallback for the binary: [`/api/v2/system/download/edelsatellite-linux`](https://edel.world/api/v2/system/download/edelsatellite-linux).
 
 ## Surfaces
 
@@ -56,15 +57,16 @@ The pairing code is created in the web hub under **Add devices**. Then open the 
 - **Edel Desktop** — Windows satellite for browser-based remote access to your own PC: screen, two-panel file manager, cmd/PowerShell console, with lossless WebRTC tiles.
 - **Edel Satellite** — Linux/amd64 satellite for remote console (PTY) and Edel Drive/file access; one static binary, two panels, no screen capture.
 - **Edel Droid** — Android satellite (Drive & Desktop) published as a dev APK on the install page: file sync and remote access to the Android device.
+- **Edel AI** (in development) — your own local AI agent layer over Edel World: own Go core/orchestrator, direct HTTP API tools, `toolcall_mode` without PIN, audit, kill switch, loopback web UI/PWA and optional data-only adapters; preview builds on the Edel AI page.
 
 There is **no native iOS app and none is planned**. iPhone users stay in Safari with the web client/PWA; macOS uses the web client; Android uses Edel Chat (APK/PWA) and optionally Edel Droid (dev APK); Linux uses the web client or Edel Satellite for console and file access.
 
 ## Verifiability
 
 - Signed web manifest: [`/manifest.json`](https://edel.world/manifest.json) and [`/manifest.sig`](https://edel.world/manifest.sig).
-- Installer version, size, and SHA-256: [`/api/download/version`](https://edel.world/api/download/version) (includes `edelsatellite-linux`).
+- Installer version, size, and SHA-256: [`/api/v2/system/download/version`](https://edel.world/api/v2/system/download/version) (includes `edelsatellite-linux`).
 - Claim → artifact matrix: [edel.world/verification.html](https://edel.world/verification.html).
-- Server health and build: [`/api/health`](https://edel.world/api/health).
+- Server health and build: [`/api/v2/system/health`](https://edel.world/api/v2/system/health).
 
 ## Security model (short)
 

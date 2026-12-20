@@ -1,0 +1,27 @@
+{
+    "product":  "Edel AI",
+    "version":  "0.1.0",
+    "generated_at":  "2026-12-20T05:00:17Z",
+    "icon":  "installer/edel-ai.ico (v01 Aurora Core)",
+    "staged_files":  [
+                         "edel-ai.exe",
+                         "edel-ai-service.exe"
+                     ],
+    "artifacts":  [
+                      {
+                          "name":  "EdelAI-setup.exe",
+                          "platform":  "windows/amd64",
+                          "sha256":  "a736f72421b2100e1c64e9369c132c3fc60b874af23c3f55ff34d9813989f2de",
+                          "size":  8334451
+                      },
+                      {
+                          "name":  "edel_ai_amd64",
+                          "platform":  "linux/amd64",
+                          "sha256":  "37a75a5f177c30aa564cbbbcce8f4452dadcab65acbcb3bc868d0d9d75ac6916",
+                          "size":  8872096
+                      }
+                  ],
+    "sbom":  "SBOM.edel-ai.json",
+    "published":  false,
+    "github_release_updated":  false
+}
