@@ -1,7 +1,7 @@
 {
     "product":  "Edel AI",
     "version":  "0.1.127",
-    "generated_at":  "2026-12-25T19:55:30Z",
+    "generated_at":  "2026-12-25T20:23:48Z",
     "icon":  "installer/edel-ai.ico (v01 Aurora Core)",
     "staged_files":  [
                          "edel-ai.exe",
@@ -12,8 +12,8 @@
                       {
                           "name":  "EdelAI-setup.exe",
                           "platform":  "windows/amd64",
-                          "sha256":  "cb33cdce829ba5bf6da6ec778c635bf96c16b8a9f9abdfceea299f8bb5a5e123",
-                          "size":  9687589
+                          "sha256":  "45db4506b89e40ba6ec8cdbff32e6726cd9a369b2fa8e927ccac84e87b4a88a1",
+                          "size":  9687590
                       },
                       {
                           "name":  "edel_ai_amd64",
