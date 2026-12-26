@@ -3,7 +3,7 @@
     "specVersion":  "1.5",
     "version":  1,
     "metadata":  {
-                     "timestamp":  "2026-12-25T23:14:12Z",
+                     "timestamp":  "2026-12-26T16:34:13Z",
                      "tools":  [
                                    {
                                        "vendor":  "Edel",
@@ -14,7 +14,7 @@
                      "component":  {
                                        "type":  "application",
                                        "name":  "Edel AI",
-                                       "version":  "0.1.135",
+                                       "version":  "0.1.143",
                                        "licenses":  [
                                                         {
                                                             "license":  {
@@ -41,6 +41,18 @@
                            "type":  "library",
                            "name":  "edel/updater",
                            "version":  "v0.0.0",
+                           "licenses":  [
+                                            {
+                                                "license":  {
+                                                                "id":  "NOASSERTION"
+                                                            }
+                                            }
+                                        ]
+                       },
+                       {
+                           "type":  "library",
+                           "name":  "github.com/decred/dcrd/dcrec/secp256k1/v4",
+                           "version":  "v4.4.1",
                            "licenses":  [
                                             {
                                                 "license":  {
