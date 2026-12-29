@@ -44,9 +44,10 @@ jobs:
           APK_VER=$(jq -r '.version' apk.json)
           DRIVE_VER=$(jq -r '.downloads.edeldrive.version' downloads.json)
           DESKTOP_VER=$(jq -r '.downloads.edelsatellite.version' downloads.json)
+          XP_VER=$(jq -r '.downloads["edelsatellite-xp"].version' downloads.json)
           LINUX_VER=$(jq -r '.downloads["edelsatellite-linux"].version' downloads.json)
           DROID_VER=$(jq -r '.version' droid.json)
-          for v in "$APK_VER" "$DRIVE_VER" "$DESKTOP_VER" "$LINUX_VER" "$DROID_VER"; do
+          for v in "$APK_VER" "$DRIVE_VER" "$DESKTOP_VER" "$XP_VER" "$LINUX_VER" "$DROID_VER"; do
             test -n "$v" && test "$v" != "null"
           done
           # Dev APK: published silently with a _dev marker; no site/README link.
@@ -55,6 +56,7 @@ jobs:
           curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/droid/file -o 'assets/EdelDroid_dev.apk'
           curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/download/edeldrive -o assets/EdelDrive-setup.exe
           curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/download/edelsatellite -o assets/EdelDesktop-setup.exe
+          curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/download/edelsatellite-xp -o assets/EdelDesktopXP-setup.exe
           curl -fsSL --connect-timeout 20 --max-time 900 --speed-time 30 --speed-limit 1024 --retry 5 --retry-all-errors --retry-delay 3 https://edel.world/api/v2/system/download/edelsatellite-linux -o assets/edel-satellite-linux-amd64
           # Edel AI preview installer + Linux amd64 console. The private source
           # repository builds them and commits the artifacts under edel_ai_dist/
@@ -85,18 +87,21 @@ jobs:
             *_dev_*) SUFFIX="_dev_${LABEL##*_dev_}" ;;
           esac
           DESKTOP_LABEL="${DESKTOP_VER}${SUFFIX}"
+          XP_LABEL="${XP_VER}${SUFFIX}"
           cp 'assets/EdelWorld_dev.apk' "assets/EdelWorld-${LABEL}_dev.apk"
           cp 'assets/EdelDroid_dev.apk' "assets/EdelDroid-${LABEL}_dev.apk"
           cp 'assets/EdelDroid_dev.apk' "assets/edel_droid_dev-v${DROID_VER}.apk"
           cp assets/EdelDrive-setup.exe "assets/EdelDrive-setup-${LABEL}.exe"
           cp assets/EdelDesktop-setup.exe "assets/EdelDesktop-${DESKTOP_LABEL}-setup.exe"
+          cp assets/EdelDesktopXP-setup.exe "assets/EdelDesktopXP-${XP_LABEL}-setup.exe"
           cp assets/edel-satellite-linux-amd64 "assets/edel-satellite-${LINUX_VER}-linux-amd64"
           cp assets/EdelAI-setup.exe "assets/EdelAI-setup-${EDELAI_VER}.exe"
-          (cd assets && sha256sum 'EdelWorld_dev.apk' "EdelWorld-${LABEL}_dev.apk" 'EdelDroid_dev.apk' "EdelDroid-${LABEL}_dev.apk" "edel_droid_dev-v${DROID_VER}.apk" EdelDrive-setup.exe EdelDesktop-setup.exe edel-satellite-linux-amd64 edel-satellite-"${LINUX_VER}"-linux-amd64 EdelAI-setup.exe "EdelAI-setup-${EDELAI_VER}.exe" edel_ai_amd64 edelmind-mcp.exe edeldrive-mcp.exe edeldesktop-mcp.exe edelchat-mcp.exe edelmind-mcp-linux-amd64 edeldrive-mcp-linux-amd64 edeldesktop-mcp-linux-amd64 edelchat-mcp-linux-amd64 > SHA256SUMS.txt)
+          (cd assets && sha256sum 'EdelWorld_dev.apk' "EdelWorld-${LABEL}_dev.apk" 'EdelDroid_dev.apk' "EdelDroid-${LABEL}_dev.apk" "edel_droid_dev-v${DROID_VER}.apk" EdelDrive-setup.exe EdelDesktop-setup.exe EdelDesktopXP-setup.exe "EdelDesktopXP-${XP_LABEL}-setup.exe" edel-satellite-linux-amd64 edel-satellite-"${LINUX_VER}"-linux-amd64 EdelAI-setup.exe "EdelAI-setup-${EDELAI_VER}.exe" edel_ai_amd64 edelmind-mcp.exe edeldrive-mcp.exe edeldesktop-mcp.exe edelchat-mcp.exe edelmind-mcp-linux-amd64 edeldrive-mcp-linux-amd64 edeldesktop-mcp-linux-amd64 edelchat-mcp-linux-amd64 > SHA256SUMS.txt)
           {
             echo "APK_VER=$APK_VER"
             echo "DRIVE_VER=$DRIVE_VER"
             echo "DESKTOP_VER=$DESKTOP_VER"
+            echo "XP_VER=$XP_VER"
             echo "LINUX_VER=$LINUX_VER"
             echo "DROID_VER=$DROID_VER"
             echo "EDELAI_VER=$EDELAI_VER"
@@ -105,6 +110,7 @@ jobs:
             echo "MCP_SIG=$MCP_SIG"
             echo "LABEL=$LABEL"
             echo "DESKTOP_LABEL=$DESKTOP_LABEL"
+            echo "XP_LABEL=$XP_LABEL"
           } >> "$GITHUB_ENV"
           ls -lh assets
 
@@ -128,9 +134,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "push" ]; then
-            WANT="Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}; MCP ${MCP_SIG}"
+            WANT="Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelDesktopXP ${XP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}; MCP ${MCP_SIG}"
           else
-            WANT="EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}; MCP ${MCP_SIG}"
+            WANT="EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelDesktopXP ${XP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}; MCP ${MCP_SIG}"
           fi
           if [ "$FORCE" = "true" ]; then
             echo "Force requested"
@@ -141,7 +147,7 @@ jobs:
           NAMES=$(gh release view latest --json assets --jq '.assets[].name' 2>/dev/null || true)
           # Versions alone are not enough: the silent dev APK must also exist under
           # its new name, otherwise a rename of the asset would never be applied.
-          if printf '%s' "$BODY" | grep -qF "$WANT" && printf '%s\n' "$NAMES" | grep -qxF 'EdelWorld_dev.apk' && printf '%s\n' "$NAMES" | grep -qxF 'EdelDroid_dev.apk' && printf '%s\n' "$NAMES" | grep -qxF 'EdelAI-setup.exe' && printf '%s\n' "$NAMES" | grep -qxF 'edel_ai_amd64' && printf '%s\n' "$NAMES" | grep -qxF 'edelmind-mcp.exe' && printf '%s\n' "$NAMES" | grep -qxF 'edelchat-mcp-linux-amd64' && printf '%s\n' "$NAMES" | grep -qxF 'SHA256SUMS.txt'; then
+          if printf '%s' "$BODY" | grep -qF "$WANT" && printf '%s\n' "$NAMES" | grep -qxF 'EdelWorld_dev.apk' && printf '%s\n' "$NAMES" | grep -qxF 'EdelDroid_dev.apk' && printf '%s\n' "$NAMES" | grep -qxF 'EdelDesktopXP-setup.exe' && printf '%s\n' "$NAMES" | grep -qxF 'EdelAI-setup.exe' && printf '%s\n' "$NAMES" | grep -qxF 'edel_ai_amd64' && printf '%s\n' "$NAMES" | grep -qxF 'edelmind-mcp.exe' && printf '%s\n' "$NAMES" | grep -qxF 'edelchat-mcp-linux-amd64' && printf '%s\n' "$NAMES" | grep -qxF 'SHA256SUMS.txt'; then
             echo "Release is already current: $WANT"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
@@ -169,12 +175,13 @@ jobs:
           set -euo pipefail
           NOTES=$(mktemp)
           {
-            echo "Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}; MCP ${MCP_SIG}"
+            echo "Build ${LABEL}; EdelWorld ${APK_VER}; EdelDrive ${DRIVE_VER}; EdelDesktop ${DESKTOP_VER}; EdelDesktopXP ${XP_VER}; EdelSatellite ${LINUX_VER}; EdelDroid ${DROID_VER}; EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}; MCP ${MCP_SIG}"
             echo
             echo "| Asset | Version | SHA-256 |"
             echo "|---|---|---|"
             echo "| EdelDrive-setup.exe | ${DRIVE_VER} | $(sha256sum assets/EdelDrive-setup.exe | awk '{print $1}') |"
             echo "| EdelDesktop-setup.exe | ${DESKTOP_VER} | $(sha256sum assets/EdelDesktop-setup.exe | awk '{print $1}') |"
+            echo "| EdelDesktopXP-setup.exe | ${XP_VER} | $(sha256sum assets/EdelDesktopXP-setup.exe | awk '{print $1}') |"
             echo "| edel-satellite-linux-amd64 | ${LINUX_VER} | $(sha256sum assets/edel-satellite-linux-amd64 | awk '{print $1}') |"
           echo "| EdelDroid_dev.apk | ${DROID_VER} | $(sha256sum assets/EdelDroid_dev.apk | awk '{print $1}') |"
             echo "| EdelAI-setup.exe | ${EDELAI_VER} | $(sha256sum assets/EdelAI-setup.exe | awk '{print $1}') |"
@@ -185,6 +192,7 @@ jobs:
             echo "Stable download URLs:"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelDrive-setup.exe"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelDesktop-setup.exe"
+            echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelDesktopXP-setup.exe"
             echo "- https://github.com/${GH_REPO}/releases/latest/download/edel-satellite-linux-amd64"
           echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelDroid_dev.apk"
           echo "- https://github.com/${GH_REPO}/releases/latest/download/EdelAI-setup.exe"
@@ -211,6 +219,6 @@ jobs:
             echo "### Edel World release"
             echo "- https://github.com/${GH_REPO}/releases/latest"
             echo "- Build ${LABEL}"
-            echo "- EdelWorld ${APK_VER}, EdelDrive ${DRIVE_VER}, EdelDesktop ${DESKTOP_VER}, EdelSatellite ${LINUX_VER}, EdelDroid ${DROID_VER}, EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}"
+            echo "- EdelWorld ${APK_VER}, EdelDrive ${DRIVE_VER}, EdelDesktop ${DESKTOP_VER}, EdelDesktopXP ${XP_VER}, EdelSatellite ${LINUX_VER}, EdelDroid ${DROID_VER}, EdelAI ${EDELAI_VER} ${EDELAI_SHA} ${EDELAI_LINUX_SHA}"
             echo "- MCP 4 binaries (Windows + Linux) ${MCP_SIG}"
           } >> "$GITHUB_STEP_SUMMARY"
