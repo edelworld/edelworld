@@ -3,7 +3,7 @@
     "specVersion":  "1.5",
     "version":  1,
     "metadata":  {
-                     "timestamp":  "2026-12-30T05:11:42Z",
+                     "timestamp":  "2026-12-30T14:12:16Z",
                      "tools":  [
                                    {
                                        "vendor":  "Edel",
@@ -14,7 +14,7 @@
                      "component":  {
                                        "type":  "application",
                                        "name":  "Edel AI",
-                                       "version":  "0.1.202",
+                                       "version":  "0.1.203",
                                        "licenses":  [
                                                         {
                                                             "license":  {
